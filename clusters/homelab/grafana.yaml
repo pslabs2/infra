@@ -15,12 +15,15 @@ spec:
       valuesObject:
         admin:
           existingSecret: grafana-admin
+
         deploymentStrategy:
           type: Recreate
+
         persistence:
           enabled: true
           storageClassName: local-path
           size: 2Gi
+
         route:
           main:
             enabled: true
@@ -30,9 +33,11 @@ spec:
                 sectionName: web
             hostnames:
               - grafana.pukarsubedi.com
+
         grafana.ini:
           server:
             root_url: https://grafana.pukarsubedi.com/
+
         datasources:
           datasources.yaml:
             apiVersion: 1
@@ -43,21 +48,43 @@ spec:
                 access: proxy
                 url: http://prometheus-server.observability.svc.cluster.local
                 isDefault: true
+
               - name: Loki
                 uid: loki
                 type: loki
                 access: proxy
                 url: http://loki.observability.svc.cluster.local:3100
+
+              - name: Tempo
+                uid: tempo
+                type: tempo
+                access: proxy
+                url: http://tempo.observability.svc.cluster.local:3200
+                jsonData:
+                  tracesToLogsV2:
+                    datasourceUid: loki
+                    spanStartTimeShift: "-5m"
+                    spanEndTimeShift: "5m"
+                    filterByTraceID: true
+                    filterBySpanID: false
+                  tracesToMetrics:
+                    datasourceUid: prometheus
+                  serviceMap:
+                    datasourceUid: prometheus
+                  nodeGraph:
+                    enabled: true
+
   destination:
     server: https://kubernetes.default.svc
     namespace: observability
+
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-    retry:   # until the Gateway API CRDs exist
+    retry:
       limit: 10
       backoff:
         duration: 10s
