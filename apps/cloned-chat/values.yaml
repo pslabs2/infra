@@ -8,8 +8,8 @@ components:
       path: /api/health
     image:
       repository: ghcr.io/pslabs2/cloned-chat-backend
-      tag: sha-d783317
-      digest: sha256:e70f9d89dc3402947aad5d246a9b78954639e5b3da84379b9a26ab787aa14a38
+      tag: sha-218a728
+      digest: sha256:57043b5b24eaca8e9a69a6a1227bd1d4b8264db94d8b9a45576f51e60359bcf8
   frontend:
     port: 8080
     probe:
@@ -23,5 +23,5 @@ components:
       host: cloned-chat.pukarsubedi.com
     image:
       repository: ghcr.io/pslabs2/cloned-chat-frontend
-      tag: sha-d783317
-      digest: sha256:3bbf0260e08951cbe3c5169be0cd85564bfdb54552b8983eb553ba7e49762a6d
+      tag: sha-218a728
+      digest: sha256:33202b08a820ee1acef2b0c7cc028052c1e7109b429263093b0c7a2f3d29351b
