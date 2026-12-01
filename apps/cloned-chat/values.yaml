@@ -1,0 +1,27 @@
+# cloned-chat: values for charts/app (see its values.yaml for every option).
+# Onboarded from https://github.com/pslabs2/cloned-chat at d783317 by pslabs2/workflows onboard-app.
+# This file is now the source of truth: edit it here, e.g. to roll out a new image tag.
+components:
+  backend:
+    port: 8000
+    probe:
+      path: /api/health
+    image:
+      repository: ghcr.io/pslabs2/cloned-chat-backend
+      tag: sha-d783317
+      digest: sha256:e70f9d89dc3402947aad5d246a9b78954639e5b3da84379b9a26ab787aa14a38
+  frontend:
+    port: 8080
+    probe:
+      path: /
+    # The root filesystem is read-only; nginx renders its config into conf.d at startup.
+    writablePaths:
+      - /tmp
+      - /etc/nginx/conf.d
+    route:
+      enabled: true
+      host: cloned-chat.pukarsubedi.com
+    image:
+      repository: ghcr.io/pslabs2/cloned-chat-frontend
+      tag: sha-d783317
+      digest: sha256:3bbf0260e08951cbe3c5169be0cd85564bfdb54552b8983eb553ba7e49762a6d

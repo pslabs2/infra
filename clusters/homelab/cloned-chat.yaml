@@ -1,0 +1,36 @@
+# Onboarded from https://github.com/pslabs2/cloned-chat by pslabs2/workflows onboard-app.
+# Values: apps/cloned-chat/values.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloned-chat
+  namespace: argocd
+  annotations:
+    link.argocd.argoproj.io/source: https://github.com/pslabs2/cloned-chat
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/pslabs2/infra
+    targetRevision: main
+    path: charts/app
+    helm:
+      releaseName: cloned-chat
+      valueFiles:
+        - ../../apps/cloned-chat/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloned-chat
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
