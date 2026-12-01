@@ -141,6 +141,32 @@ curl -F file=@speech.wav -F model=Systran/faster-distil-whisper-small.en \
   http://localhost:8000/v1/audio/transcriptions
 ```
 
+## LLM server (Ollama)
+
+The root Argo CD Application deploys a shared [Ollama](https://ollama.com)
+server (CPU) into the `ollama` namespace from `infrastructure/ollama/`. Any
+service in the cluster can use it at
+`http://ollama.ollama.svc.cluster.local:11434`, through the Ollama API
+(`POST /api/chat`) or the OpenAI-compatible API (`POST /v1/chat/completions`).
+
+An init container pulls every model listed in the Deployment's `MODELS`
+(space-separated, default `llama3.2:3b`) into the `ollama-models` volume if
+it isn't there yet. To add a model, append it to `MODELS` and push; removing
+a model from `MODELS` does not delete it from the volume. The first sync pulls
+a ~3.4 GB image and the model, so the pod can take several minutes to become
+ready.
+
+There is one replica that keeps one model loaded in memory and serves one
+request at a time; a 3B model needs about 3 GiB of memory and several CPU
+cores for usable speed. The Service has no ingress and Ollama has no
+authentication; keep it cluster-internal. To test it from your machine:
+
+```sh
+kubectl --context k3d-homelab -n ollama port-forward svc/ollama 11434:11434
+curl http://localhost:11434/api/chat \
+  -d '{"model": "llama3.2:3b", "messages": [{"role": "user", "content": "Hi"}], "stream": false}'
+```
+
 ## Onboarded applications
 
 Apps built from [template-chat](https://github.com/pslabs2/template-chat), or any
