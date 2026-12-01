@@ -14,8 +14,8 @@ components:
       LLM_BASE_URL: http://ollama.ollama.svc.cluster.local:11434
     image:
       repository: ghcr.io/pslabs2/cloned-chat-backend
-      tag: sha-218a728
-      digest: sha256:57043b5b24eaca8e9a69a6a1227bd1d4b8264db94d8b9a45576f51e60359bcf8
+      tag: sha-9fcdd4b
+      digest: sha256:554e4b8630dcd5a0c03fa9685b2c9153d2bd088a955fd68fb75a237722449370
   frontend:
     port: 8080
     probe:
@@ -29,5 +29,5 @@ components:
       host: cloned-chat.pukarsubedi.com
     image:
       repository: ghcr.io/pslabs2/cloned-chat-frontend
-      tag: sha-218a728
-      digest: sha256:33202b08a820ee1acef2b0c7cc028052c1e7109b429263093b0c7a2f3d29351b
+      tag: sha-9fcdd4b
+      digest: sha256:844d99b89eb0de00eb7bbfff28c93639e8455499c4004ac2d965d31d046228e4
