@@ -154,8 +154,8 @@ An init container pulls every model listed in the Deployment's `MODELS`
 it isn't there yet. To add a model, append it to `MODELS` and push; removing
 a model from `MODELS` does not delete it from the volume. The first sync pulls
 a ~3.4 GB image and the model, so the pod can take several minutes to become
-ready. cloned-chat's backend uses it through `LLM_PROVIDER`, `LLM_MODEL` and
-`LLM_BASE_URL` in `apps/cloned-chat/values.yaml`.
+ready. cloned-chat's backend uses it through `LLM_MODELS` and `OLLAMA_HOST` in
+`apps/cloned-chat/values.yaml`.
 
 There is one replica that keeps one model loaded in memory and serves one
 request at a time; a 3B model needs about 3 GiB of memory and several CPU

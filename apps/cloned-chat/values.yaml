@@ -7,11 +7,11 @@ components:
     probe:
       path: /api/health
     # Chat through the shared Ollama server (clusters/homelab/ollama.yaml).
-    # LLM_MODEL must be listed in that server's MODELS.
+    # LLM_MODELS lists the `provider:model` ids users can pick from (first is the default);
+    # each ollama model must be listed in that server's MODELS.
     env:
-      LLM_PROVIDER: ollama
-      LLM_MODEL: llama3.2:3b
-      LLM_BASE_URL: http://ollama.ollama.svc.cluster.local:11434
+      LLM_MODELS: ollama:llama3.2:3b
+      OLLAMA_HOST: http://ollama.ollama.svc.cluster.local:11434
       # Transcribe button through the shared speaches server (clusters/homelab/whisper.yaml).
       # STT_MODEL must be listed in that server's MODELS.
       STT_URL: http://whisper.whisper.svc.cluster.local:8000
