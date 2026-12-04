@@ -16,6 +16,9 @@ components:
       # STT_MODEL must be listed in that server's MODELS.
       STT_URL: http://whisper.whisper.svc.cluster.local:8000
       STT_MODEL: Systran/faster-distil-whisper-small.en
+      # Public frontend origin. Live transcription (WS /api/transcribe) rejects other origins,
+      # even though nginx serves the app and API from the same origin.
+      CORS_ORIGINS: https://cloned-chat.pukarsubedi.com
     image:
       repository: ghcr.io/pslabs2/cloned-chat-backend
       tag: sha-7a3a22f
