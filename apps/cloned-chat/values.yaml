@@ -10,7 +10,7 @@ components:
     # LLM_MODELS lists the `provider:model` ids users can pick from (first is the default);
     # each ollama model must be listed in that server's MODELS.
     env:
-      LLM_MODELS: ollama:llama3.2:3b
+      LLM_MODELS: ollama:llama3.2:3b,google_genai:gemini-2.5-flash
       OLLAMA_HOST: http://ollama.ollama.svc.cluster.local:11434
       # Transcribe button through the shared speaches server (clusters/homelab/whisper.yaml).
       # STT_MODEL must be listed in that server's MODELS.
@@ -19,6 +19,14 @@ components:
       # Public frontend origin. Live transcription (WS /api/transcribe) rejects other origins,
       # even though nginx serves the app and API from the same origin.
       CORS_ORIGINS: https://cloned-chat.pukarsubedi.com
+    # GOOGLE_API_KEY for the Gemini model, from a Secret created outside Git:
+    #   kubectl -n cloned-chat create secret generic cloned-chat-llm \
+    #     --from-literal=GOOGLE_API_KEY=<key>
+    # Optional so the pod starts without it; choosing Gemini then reports a missing key.
+    envFrom:
+      - secretRef:
+          name: cloned-chat-llm
+          optional: true
     image:
       repository: ghcr.io/pslabs2/cloned-chat-backend
       tag: sha-dd3062c
