@@ -21,8 +21,8 @@ components:
       CORS_ORIGINS: https://cloned-chat.pukarsubedi.com
     image:
       repository: ghcr.io/pslabs2/cloned-chat-backend
-      tag: sha-dd3062c
-      digest: sha256:3ee575c5e5480addfc1b45b3a07c93afddf8471726c80093356d9d74c1c9b763
+      tag: sha-0df8f1c
+      digest: sha256:2deaa24ee2e91c71cb585c18db9bf50af79320c0ce39299cdcf1d4e9ba8d2962
   frontend:
     port: 8080
     probe:
@@ -36,5 +36,5 @@ components:
       host: cloned-chat.pukarsubedi.com
     image:
       repository: ghcr.io/pslabs2/cloned-chat-frontend
-      tag: sha-dd3062c
-      digest: sha256:3999c42ee2747b36ddd990684790709288d9e7e32db63c4f2ab8b53a44678002
+      tag: sha-0df8f1c
+      digest: sha256:08e722741dd49c91a289c4afc26983badc04645dfabea73341aced849501add0
