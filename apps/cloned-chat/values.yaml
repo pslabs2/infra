@@ -18,8 +18,8 @@ components:
       STT_MODEL: Systran/faster-distil-whisper-small.en
     image:
       repository: ghcr.io/pslabs2/cloned-chat-backend
-      tag: sha-e724ea1
-      digest: sha256:f829aed8fdedb6054412ba4387f6c11be89914aa8c1c724aa6c957c1ccb4577d
+      tag: sha-7a3a22f
+      digest: sha256:fc22ca1728782170a0c8655af4ecf899d44249a6e701a8c2dc8fe7f303b4fc20
   frontend:
     port: 8080
     probe:
@@ -33,5 +33,5 @@ components:
       host: cloned-chat.pukarsubedi.com
     image:
       repository: ghcr.io/pslabs2/cloned-chat-frontend
-      tag: sha-e724ea1
-      digest: sha256:2abb5b9cc3c5eefa571ab4ca4c4d27bbfb61fbcd2b03b45092178f9ec4970a0e
+      tag: sha-7a3a22f
+      digest: sha256:65617ed5926d6bd923d2206102b36eeeddec8517aa233079882c69c110583009
