@@ -10,7 +10,7 @@ components:
     # LLM_MODELS lists the `provider:model` ids users can pick from (first is the default);
     # each ollama model must be listed in that server's MODELS.
     env:
-      LLM_MODELS: ollama:llama3.2:3b,google_genai:gemini-2.5-flash
+      LLM_MODELS: google_genai:gemini-3.5-flash-lite,ollama:llama3.2:3b
       OLLAMA_HOST: http://ollama.ollama.svc.cluster.local:11434
       # Transcribe button through the shared speaches server (clusters/homelab/whisper.yaml).
       # STT_MODEL must be listed in that server's MODELS.
