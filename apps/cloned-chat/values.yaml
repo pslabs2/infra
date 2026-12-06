@@ -16,6 +16,8 @@ components:
       # STT_MODEL must be listed in that server's MODELS.
       STT_URL: http://whisper.whisper.svc.cluster.local:8000
       STT_MODEL: Systran/faster-distil-whisper-small.en
+      # Read-only cluster tools for the agent (clusters/homelab/kubernetes-mcp-server.yaml).
+      KUBERNETES_MCP_URL: http://kubernetes-mcp-server.mcp.svc.cluster.local:8080/mcp
       # Public frontend origin. Live transcription (WS /api/transcribe) rejects other origins,
       # even though nginx serves the app and API from the same origin.
       CORS_ORIGINS: https://cloned-chat.pukarsubedi.com

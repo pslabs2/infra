@@ -1,0 +1,25 @@
+# The MCP server has no authentication and reads cluster state with its ServiceAccount,
+# so only the cloned-chat backend may reach it. k3s enforces NetworkPolicy (kube-router);
+# kubelet health probes come from the node and are still allowed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kubernetes-mcp-server
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: kubernetes-mcp-server
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cloned-chat
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: backend
+              app.kubernetes.io/instance: cloned-chat
+      ports:
+        - port: http
+          protocol: TCP

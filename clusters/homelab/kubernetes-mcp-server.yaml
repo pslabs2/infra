@@ -1,0 +1,77 @@
+# Kubernetes MCP server (https://github.com/containers/kubernetes-mcp-server): read-only
+# cluster tools for the cloned-chat agent, at
+# http://kubernetes-mcp-server.mcp.svc.cluster.local:8080/mcp (Streamable HTTP).
+#
+# Read-only twice over: the ServiceAccount only gets read RBAC (built-in `view` plus
+# nodes, namespaces, events and CRDs; no Secrets), and the server only registers read-only
+# tools. Cluster-internal only: it has no authentication, so there is no route, and the
+# NetworkPolicy in infrastructure/kubernetes-mcp-server/ admits just the cloned-chat backend.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kubernetes-mcp-server
+  namespace: argocd
+  annotations:
+    link.argocd.argoproj.io/source: https://github.com/containers/kubernetes-mcp-server
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  sources:
+    - repoURL: oci://ghcr.io/containers/charts/kubernetes-mcp-server
+      targetRevision: 0.1.3
+      path: .
+      helm:
+        releaseName: kubernetes-mcp-server
+        valuesObject:
+          fullnameOverride: kubernetes-mcp-server
+          # The chart enables an Ingress by default.
+          ingress:
+            enabled: false
+          rbac:
+            extraClusterRoles:
+              - name: read-cluster
+                rules:
+                  - apiGroups: [""]
+                    resources: [nodes, namespaces, events]
+                    verbs: [get, list, watch]
+                  - apiGroups: [events.k8s.io]
+                    resources: [events]
+                    verbs: [get, list, watch]
+                  - apiGroups: [apiextensions.k8s.io]
+                    resources: [customresourcedefinitions]
+                    verbs: [get, list, watch]
+            extraClusterRoleBindings:
+              # Built-in read-only role: most namespaced resources and pod logs, no Secrets.
+              - name: view
+                roleRef:
+                  name: view
+                  external: true
+              - name: read-cluster
+                roleRef:
+                  name: read-cluster
+          # Rendered to config.toml; see the server's docs/configuration.md.
+          config:
+            port: "{{ .Values.service.port }}"
+            stateless: true
+            read_only: true
+            toolsets: [core, config]
+            # Need nodes/proxy, which RBAC withholds, or OpenShift; fewer tools help small models.
+            disabled_tools: [nodes_log, nodes_stats_summary, projects_list]
+            # Defense in depth; RBAC already withholds Secrets.
+            denied_resources:
+              - group: ""
+                version: v1
+                kind: Secret
+    - repoURL: https://github.com/pslabs2/infra
+      targetRevision: main
+      path: infrastructure/kubernetes-mcp-server
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: mcp
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

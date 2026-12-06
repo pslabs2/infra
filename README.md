@@ -168,6 +168,35 @@ curl http://localhost:11434/api/chat \
   -d '{"model": "llama3.2:3b", "messages": [{"role": "user", "content": "Hi"}], "stream": false}'
 ```
 
+## Kubernetes MCP server
+
+`clusters/homelab/kubernetes-mcp-server.yaml` deploys
+[kubernetes-mcp-server](https://github.com/containers/kubernetes-mcp-server) from
+its upstream Helm chart (`oci://ghcr.io/containers/charts/kubernetes-mcp-server`)
+into the `mcp` namespace. It gives AI agents read-only cluster tools (list pods,
+read logs, events, resources) over MCP Streamable HTTP at
+`http://kubernetes-mcp-server.mcp.svc.cluster.local:8080/mcp`. cloned-chat's
+backend uses it through `KUBERNETES_MCP_URL` in `apps/cloned-chat/values.yaml`.
+
+Access is read-only twice over. Its ServiceAccount is bound to the built-in
+`view` ClusterRole plus a `read-cluster` ClusterRole for nodes, namespaces,
+events and CRDs, so it can't read Secrets or change anything. The server also
+runs with `read_only = true`, the `core` and `config` toolsets only, and denies
+Secrets. To grant more, add rules to `rbac.extraClusterRoles` in the
+Application.
+
+The server has no authentication, so it has no route, and the NetworkPolicy in
+`infrastructure/kubernetes-mcp-server/` only admits cloned-chat's backend pods.
+To let another app use it, add that app to the policy. To test it from your
+machine (port-forwarding bypasses the policy):
+
+```sh
+kubectl --context k3d-homelab -n mcp port-forward svc/kubernetes-mcp-server 8002:8080
+curl http://localhost:8002/mcp -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}'
+```
+
 ## Onboarded applications
 
 Apps built from [template-chat](https://github.com/pslabs2/template-chat), or any
