@@ -18,13 +18,18 @@ components:
       STT_MODEL: Systran/faster-distil-whisper-small.en
       # Read-only cluster tools for the agent (clusters/homelab/kubernetes-mcp-server.yaml).
       KUBERNETES_MCP_URL: http://kubernetes-mcp-server.mcp.svc.cluster.local:8080/mcp
+      # Up-to-date library docs for the agent from Context7's hosted MCP server; its optional
+      # CONTEXT7_API_KEY (higher rate limits) comes from the cloned-chat-llm Secret below.
+      CONTEXT7_MCP_URL: https://mcp.context7.com/mcp
       # Public frontend origin. Live transcription (WS /api/transcribe) rejects other origins,
       # even though nginx serves the app and API from the same origin.
       CORS_ORIGINS: https://cloned-chat.pukarsubedi.com
-    # GOOGLE_API_KEY for the Gemini model, from a Secret created outside Git:
+    # GOOGLE_API_KEY for the Gemini model and CONTEXT7_API_KEY (optional), from a Secret
+    # created outside Git:
     #   kubectl -n cloned-chat create secret generic cloned-chat-llm \
-    #     --from-literal=GOOGLE_API_KEY=<key>
-    # Optional so the pod starts without it; choosing Gemini then reports a missing key.
+    #     --from-literal=GOOGLE_API_KEY=<key> --from-literal=CONTEXT7_API_KEY=<key>
+    # Optional so the pod starts without it; choosing Gemini then reports a missing key, and
+    # Context7 works with its anonymous rate limits.
     envFrom:
       - secretRef:
           name: cloned-chat-llm
