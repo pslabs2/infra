@@ -229,3 +229,22 @@ reference it with `envFrom` or `extraEnv`.
 
 To remove an app, delete both files and push. The Application's finalizer deletes
 its resources; the namespace stays.
+
+# cloned-chat PostgreSQL
+
+`clusters/homelab/cloned-chat-postgres.yaml` deploys the Helm chart at
+`charts/cloned-chat-postgres` into the `cloned-chat` namespace. Its PostgreSQL service is
+ClusterIP only; the 10 GiB `local-path` PVC is retained when the Argo application is pruned
+or deleted. A PVC is not a backup and does not protect against node/disk loss.
+
+Before merging/syncing this configuration, create the namespace and provision the
+`cloned-chat-db` Secret outside Git. It must contain `POSTGRES_PASSWORD` and `DATABASE_URL`;
+the URL is `postgresql+asyncpg://chat:<url-encoded-password>@cloned-chat-postgres.cloned-chat.svc.cluster.local:5432/chat`.
+The URL password must match `POSTGRES_PASSWORD`. Use a protected env file with
+`kubectl -n cloned-chat create secret generic cloned-chat-db --from-env-file=/secure/path/db.env`.
+These credentials initialize the database only on first creation; rotating the secret alone does
+not change the existing database password.
+
+Wait for PostgreSQL to become ready before deploying the matching cloned-chat backend image;
+that image runs Alembic migrations before serving traffic. The backend has no authentication:
+protect its entire public origin with Cloudflare Zero Trust Access and prevent origin bypass.
