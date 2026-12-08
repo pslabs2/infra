@@ -1,0 +1,4 @@
+apiVersion: v2
+name: cloned-chat-postgres
+version: 0.1.0
+description: Internal PostgreSQL for cloned-chat

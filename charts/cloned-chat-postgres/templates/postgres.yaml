@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cloned-chat-postgres-data
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.storageSize | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloned-chat-postgres
+spec:
+  type: ClusterIP
+  selector:
+    app: cloned-chat-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cloned-chat-postgres
+spec:
+  serviceName: cloned-chat-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloned-chat-postgres
+  template:
+    metadata:
+      labels:
+        app: cloned-chat-postgres
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: {{ .Values.image | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: chat
+            - name: POSTGRES_DB
+              value: chat
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cloned-chat-db
+                  key: POSTGRES_PASSWORD
+          startupProbe:
+            exec:
+              command: [pg_isready, -U, chat, -d, chat]
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: [pg_isready, -U, chat, -d, chat]
+          livenessProbe:
+            exec:
+              command: [pg_isready, -U, chat, -d, chat]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: cloned-chat-postgres-data

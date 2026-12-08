@@ -24,6 +24,7 @@ components:
       # Public frontend origin. Live transcription (WS /api/transcribe) rejects other origins,
       # even though nginx serves the app and API from the same origin.
       CORS_ORIGINS: https://cloned-chat.pukarsubedi.com
+    # DATABASE_URL comes from cloned-chat-db; see the PostgreSQL section in README.md.
     # GOOGLE_API_KEY for the Gemini model and CONTEXT7_API_KEY (optional), from a Secret
     # created outside Git:
     #   kubectl -n cloned-chat create secret generic cloned-chat-llm \
@@ -31,6 +32,8 @@ components:
     # Optional so the pod starts without it; choosing Gemini then reports a missing key, and
     # Context7 works with its anonymous rate limits.
     envFrom:
+      - secretRef:
+          name: cloned-chat-db
       - secretRef:
           name: cloned-chat-llm
           optional: true
