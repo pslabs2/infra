@@ -233,9 +233,14 @@ its resources; the namespace stays.
 # cloned-chat PostgreSQL
 
 `clusters/homelab/cloned-chat-postgres.yaml` deploys the Helm chart at
-`charts/cloned-chat-postgres` into the `cloned-chat` namespace. Its PostgreSQL service is
-ClusterIP only; the 10 GiB `local-path` PVC is retained when the Argo application is pruned
-or deleted. A PVC is not a backup and does not protect against node/disk loss.
+`charts/cloned-chat-postgres` into the `cloned-chat` namespace. The PostgreSQL 17 Alpine
+image includes pgvector, built from the pinned upstream release by
+`.github/workflows/build-cloned-chat-postgres.yaml`. On each successful Argo CD sync, a
+PostSync job idempotently creates the `vector` extension in the `chat` database. Its
+ClusterIP-only service has a 10 GiB `local-path` PVC, retained when the Argo application is
+pruned or deleted. A PVC is not a backup and does not protect against node/disk loss.
+The workflow publishes to GHCR after changes reach `main`; make the package public after its
+first publish so the cluster can pull it without registry credentials.
 
 Before merging/syncing this configuration, create the namespace and provision the
 `cloned-chat-db` Secret outside Git. It must contain `POSTGRES_PASSWORD` and `DATABASE_URL`;

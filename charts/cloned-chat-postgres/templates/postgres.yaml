@@ -92,3 +92,52 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: cloned-chat-postgres-data
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cloned-chat-postgres-install-vector
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  activeDeadlineSeconds: 180
+  backoffLimit: 3
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: install-vector-extension
+          image: {{ .Values.image | quote }}
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -ec
+            - psql -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS vector;'
+          env:
+            - name: PGHOST
+              value: cloned-chat-postgres
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: chat
+            - name: PGDATABASE
+              value: chat
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cloned-chat-db
+                  key: POSTGRES_PASSWORD
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi

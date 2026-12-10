@@ -1,0 +1,17 @@
+FROM postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0 AS pgvector-build
+
+ARG PGVECTOR_VERSION=v1.0.0
+
+RUN apk add --no-cache --virtual .build-deps build-base git \
+    && git clone --depth 1 --branch "${PGVECTOR_VERSION}" https://github.com/pgvector/pgvector.git /tmp/pgvector \
+    && make -C /tmp/pgvector \
+    && make -C /tmp/pgvector install DESTDIR=/install
+
+FROM postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+
+LABEL org.opencontainers.image.source="https://github.com/pslabs2/infra"
+
+COPY --from=pgvector-build /install/ /
+
+RUN test -f "$(pg_config --pkglibdir)/vector.so" \
+    && test -f "$(pg_config --sharedir)/extension/vector.control"
