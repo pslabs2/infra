@@ -1,9 +1,13 @@
 FROM postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0 AS pgvector-build
 
 ARG PGVECTOR_VERSION=v1.0.0
+# Upstream musl/ARM64 compilation fix, pending pgvector 1.0.1.
+ARG PGVECTOR_MUSL_FIX=59989d2a661779502d9325e395793f059a21b646
 
 RUN apk add --no-cache --virtual .build-deps build-base git $DOCKER_PG_LLVM_DEPS \
     && git clone --depth 1 --branch "${PGVECTOR_VERSION}" https://github.com/pgvector/pgvector.git /tmp/pgvector \
+    && git -C /tmp/pgvector fetch --depth 2 origin "${PGVECTOR_MUSL_FIX}" \
+    && git -C /tmp/pgvector show FETCH_HEAD -- src/halfvec.h | git -C /tmp/pgvector apply - \
     && make -C /tmp/pgvector \
     && make -C /tmp/pgvector install DESTDIR=/install
 
