@@ -2,7 +2,7 @@ FROM postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01c
 
 ARG PGVECTOR_VERSION=v1.0.0
 
-RUN apk add --no-cache --virtual .build-deps build-base git \
+RUN apk add --no-cache --virtual .build-deps build-base git $DOCKER_PG_LLVM_DEPS \
     && git clone --depth 1 --branch "${PGVECTOR_VERSION}" https://github.com/pgvector/pgvector.git /tmp/pgvector \
     && make -C /tmp/pgvector \
     && make -C /tmp/pgvector install DESTDIR=/install
