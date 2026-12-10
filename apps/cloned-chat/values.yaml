@@ -12,6 +12,12 @@ components:
     env:
       LLM_MODELS: google_genai:gemini-3.5-flash-lite,ollama:llama3.2:3b
       OLLAMA_HOST: http://ollama.ollama.svc.cluster.local:11434
+      # Internal embeddings, independent of the selected conversational model.
+      # EMBEDDING_MODEL must also be listed in the shared Ollama server's MODELS.
+      EMBEDDING_PROVIDER: ollama
+      EMBEDDING_MODEL: embeddinggemma
+      EMBEDDING_DIMENSIONS: "768"
+      EMBEDDING_OLLAMA_URL: http://ollama.ollama.svc.cluster.local:11434
       # Transcribe button through the shared speaches server (clusters/homelab/whisper.yaml).
       # STT_MODEL must be listed in that server's MODELS.
       STT_URL: http://whisper.whisper.svc.cluster.local:8000
