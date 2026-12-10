@@ -150,12 +150,22 @@ service in the cluster can use it at
 (`POST /api/chat`) or the OpenAI-compatible API (`POST /v1/chat/completions`).
 
 An init container pulls every model listed in the Deployment's `MODELS`
-(space-separated, default `llama3.2:3b`) into the `ollama-models` volume if
+(space-separated, currently `llama3.2:3b embeddinggemma`) into the `ollama-models` volume if
 it isn't there yet. To add a model, append it to `MODELS` and push; removing
 a model from `MODELS` does not delete it from the volume. The first sync pulls
 a ~3.4 GB image and the model, so the pod can take several minutes to become
 ready. cloned-chat's backend uses it through `LLM_MODELS` and `OLLAMA_HOST` in
 `apps/cloned-chat/values.yaml`.
+
+The same backend configuration sets `EMBEDDING_PROVIDER=ollama`,
+`EMBEDDING_MODEL=embeddinggemma`, `EMBEDDING_DIMENSIONS=768`, and
+`EMBEDDING_OLLAMA_URL=http://ollama.ollama.svc.cluster.local:11434` for its internal
+LangChain embedding service. These are independent of the selected chat model.
+EmbeddingGemma requires Ollama 0.11.10 or newer (the pinned image already satisfies this).
+This establishes embeddings only; it does not enable memory storage or retrieval.
+Adding the model restarts the single-replica server and downloads it on the next sync,
+briefly interrupting Ollama chat requests. The existing one-loaded-model limit remains
+unchanged; alternating chat and embedding requests will reload models.
 
 There is one replica that keeps one model loaded in memory and serves one
 request at a time; a 3B model needs about 3 GiB of memory and several CPU
@@ -166,6 +176,8 @@ authentication; keep it cluster-internal. To test it from your machine:
 kubectl --context k3d-homelab -n ollama port-forward svc/ollama 11434:11434
 curl http://localhost:11434/api/chat \
   -d '{"model": "llama3.2:3b", "messages": [{"role": "user", "content": "Hi"}], "stream": false}'
+curl http://localhost:11434/api/embed \
+  -d '{"model": "embeddinggemma", "input": ["Example document"], "dimensions": 768}'
 ```
 
 ## Kubernetes MCP server
