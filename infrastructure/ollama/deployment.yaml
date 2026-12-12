@@ -51,7 +51,7 @@ spec:
               kill $!
           env:
             - name: MODELS
-              value: llama3.2:3b embeddinggemma
+              value: llama3.2:3b embeddinggemma qwen3-embedding:0.6b
             - name: OLLAMA_HOST
               value: 127.0.0.1:11434
             - name: OLLAMA_MODELS
