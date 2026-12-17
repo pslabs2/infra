@@ -45,8 +45,8 @@ components:
           optional: true
     image:
       repository: ghcr.io/pslabs2/cloned-chat-backend
-      tag: sha-3eff237
-      digest: sha256:99b48a994e731cd06b4c5f5dfc53b93c38eefb135f6d3968051178ffce26d99d
+      tag: sha-ba37843
+      digest: sha256:3a2023d90344900a4392ad4552368d6059421118966ee0565e859f6644602158
   frontend:
     port: 8080
     probe:
@@ -60,5 +60,5 @@ components:
       host: cloned-chat.pukarsubedi.com
     image:
       repository: ghcr.io/pslabs2/cloned-chat-frontend
-      tag: sha-3eff237
-      digest: sha256:d561f4f52495d005da3e16e74891cb7c731e1bb10ca88ad900d7dbc4e2230d16
+      tag: sha-ba37843
+      digest: sha256:06dec3bf909ce4ad188e987f49ceb20fc4bec1700f92d5af5f2ccb9287281212
