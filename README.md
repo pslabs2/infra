@@ -265,26 +265,3 @@ not change the existing database password.
 Wait for PostgreSQL to become ready before deploying the matching cloned-chat backend image;
 that image runs Alembic migrations before serving traffic. The backend has no authentication:
 protect its entire public origin with Cloudflare Zero Trust Access and prevent origin bypass.
-
-## cloned-chat knowledge access
-
-`apps/cloned-chat/values.yaml` explicitly disables knowledge retrieval with
-`KNOWLEDGE_RETRIEVAL_ENABLED: "false"` and `KNOWLEDGE_COLLECTIONS: ""`. These settings can deploy
-before or after the agentic RAG application update: older images ignore the new variables, while
-new images also deny retrieval by default. No image, database, secret, PVC or Ollama preload
-changes are needed. Syncing the environment changes rolls the backend pods.
-
-To enable retrieval, first deploy the RAG-capable backend and ingest reviewed documents with the
-configured embedding model. Then submit a separate GitOps change setting
-`KNOWLEDGE_RETRIEVAL_ENABLED: "true"` and `KNOWLEDGE_COLLECTIONS` to a comma-separated list of exact
-approved collection names. Empty lists deny all access; no wildcard matching is supported.
-Only approve complete documents and source metadata safe for **everyone** with application access.
-The application has no per-user isolation. Retrieved excerpts are also sent to the selected chat
-provider (currently Gemini by default), not only the local Ollama embedding service.
-
-`KNOWLEDGE_TOP_K`, `KNOWLEDGE_MIN_SIMILARITY` and `KNOWLEDGE_MAX_CONTEXT_CHARS` configure agent
-search limits, initially 5 matches, 0.5 minimum cosine similarity and 4000 content characters.
-The backend independently enforces the collection allowlist for all retrieval callers, including
-the administrative search CLI, and registers no knowledge tool when disabled or unapproved.
-Ingestion and deletion do not require enabling search. Remove approval or disable retrieval
-through GitOps to stop future searches; this does not remove previously saved answers.
