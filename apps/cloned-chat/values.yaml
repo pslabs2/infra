@@ -18,6 +18,12 @@ components:
       EMBEDDING_MODEL: embeddinggemma
       EMBEDDING_DIMENSIONS: "768"
       EMBEDDING_OLLAMA_URL: http://ollama.ollama.svc.cluster.local:11434
+      # Shared knowledge access: enable only through GitOps after reviewing every allowed source.
+      KNOWLEDGE_RETRIEVAL_ENABLED: "false"
+      KNOWLEDGE_COLLECTIONS: ""
+      KNOWLEDGE_TOP_K: "5"
+      KNOWLEDGE_MIN_SIMILARITY: "0.5"
+      KNOWLEDGE_MAX_CONTEXT_CHARS: "4000"
       # Transcribe button through the shared speaches server (clusters/homelab/whisper.yaml).
       # STT_MODEL must be listed in that server's MODELS.
       STT_URL: http://whisper.whisper.svc.cluster.local:8000
