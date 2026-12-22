@@ -11,6 +11,7 @@ components:
     # each ollama model must be listed in that server's MODELS.
     env:
       LLM_MODELS: google_genai:gemini-3.5-flash-lite,ollama:llama3.2:3b
+      LLM_SYSTEM_PROMPT: "You are a helpful, supportive assistant. Be clear, respectful, and encouraging. Avoid sarcasm and snark."
       OLLAMA_HOST: http://ollama.ollama.svc.cluster.local:11434
       # Internal embeddings, independent of the selected conversational model.
       # EMBEDDING_MODEL must also be listed in the shared Ollama server's MODELS.
