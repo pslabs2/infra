@@ -4,6 +4,8 @@
 components:
   backend:
     port: 8000
+    writablePaths:
+      - /tmp
     probe:
       path: /api/health
     # Chat through the shared Ollama server (clusters/homelab/ollama.yaml).
@@ -37,6 +39,9 @@ components:
       # Public frontend origin. Live transcription (WS /api/transcribe) rejects other origins,
       # even though nginx serves the app and API from the same origin.
       CORS_ORIGINS: https://cloned-chat.pukarsubedi.com
+      OAUTH_REDIRECT_BASE_URL: https://cloned-chat.pukarsubedi.com
+      AUTH_FRONTEND_URL: https://cloned-chat.pukarsubedi.com
+      AUTH_COOKIE_SECURE: "true"
     # DATABASE_URL comes from cloned-chat-db; see the PostgreSQL section in README.md.
     # GOOGLE_API_KEY for the Gemini model comes from a Secret created outside Git:
     #   kubectl -n cloned-chat create secret generic cloned-chat-llm \
@@ -48,6 +53,10 @@ components:
       - secretRef:
           name: cloned-chat-llm
           optional: true
+      # Create out of band with GOOGLE_OAUTH_CLIENT_ID/SECRET, GITHUB_OAUTH_CLIENT_ID/SECRET,
+      # and GITHUB_TOKEN_ENCRYPTION_KEY; never store the values in Git.
+      - secretRef:
+          name: cloned-chat-auth
     image:
       repository: ghcr.io/pslabs2/cloned-chat-backend
       tag: sha-66287ad
