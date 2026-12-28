@@ -17,6 +17,7 @@ spec:
           admin:
             existingSecret: jenkins-admin
           jenkinsUrl: https://jenkins.pukarsubedi.com/
+          jenkinsUrlProtocol: https
           numExecutors: 0
           httpRoute:
             enabled: true
@@ -26,6 +27,14 @@ spec:
                 sectionName: web
             hostnames:
               - jenkins.pukarsubedi.com
+            filters:
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  set:
+                    - name: X-Forwarded-Proto
+                      value: https
+                    - name: X-Forwarded-Port
+                      value: "443"
         agent:
           enabled: true
         serviceAccountAgent:
