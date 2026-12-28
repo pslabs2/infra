@@ -66,6 +66,27 @@ bootstrap_observability() {
   fi
 }
 
+# Jenkins credentials must remain stable across Argo CD Helm renders.
+bootstrap_jenkins() {
+  local namespace=jenkins
+  local secret password
+
+  kubectl --context "$CONTEXT" \
+    create namespace "$namespace" --dry-run=client -o yaml |
+    kubectl --context "$CONTEXT" apply -f -
+
+  secret=$(kubectl --context "$CONTEXT" -n "$namespace" \
+    get secret jenkins-admin --ignore-not-found -o name)
+  if [[ -z "$secret" ]]; then
+    echo "Creating Jenkins admin secret..."
+    password=$(openssl rand -hex 32)
+    printf '%s' "$password" |
+      kubectl --context "$CONTEXT" -n "$namespace" \
+        create secret generic jenkins-admin \
+        --from-literal=jenkins-admin-user=admin --from-file=jenkins-admin-password=/dev/stdin
+  fi
+}
+
 
 # Install Argo CD and bootstrap GitOps
 install_argocd() {
@@ -127,6 +148,7 @@ install_argocd() {
 
   # Hand control to GitOps
   bootstrap_observability
+  bootstrap_jenkins
   echo "Applying root Application..."
   kubectl --context "$CONTEXT" apply -f "$ROOT_APP"
 
@@ -212,12 +234,13 @@ case "${1:-install}" in
   install)       install_argocd ;;
   gateway-api)   install_gateway_api ;;
   observability) bootstrap_observability ;;
+  jenkins)       bootstrap_jenkins ;;
   wait)          wait_argocd ;;
   show)          show_argocd ;;
   status)        show_status ;;
   instructions)  show_login ;;
   *)
-    echo "Usage: $0 [install|gateway-api|observability|wait|show|status|instructions]"
+    echo "Usage: $0 [install|gateway-api|observability|jenkins|wait|show|status|instructions]"
     exit 1
     ;;
 esac

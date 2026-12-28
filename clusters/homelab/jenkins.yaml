@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: jenkins
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  source:
+    repoURL: https://charts.jenkins.io
+    chart: jenkins
+    targetRevision: 5.15.25
+    helm:
+      valuesObject:
+        controller:
+          admin:
+            existingSecret: jenkins-admin
+          jenkinsUrl: https://jenkins.pukarsubedi.com/
+          numExecutors: 0
+          httpRoute:
+            enabled: true
+            parentRefs:
+              - name: traefik-gateway
+                namespace: traefik
+                sectionName: web
+            hostnames:
+              - jenkins.pukarsubedi.com
+        agent:
+          enabled: true
+        serviceAccountAgent:
+          create: true
+          automountServiceAccountToken: false
+        persistence:
+          enabled: true
+          storageClass: local-path
+          size: 10Gi
+          annotations:
+            argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: jenkins
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

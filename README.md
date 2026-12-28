@@ -63,6 +63,44 @@ Dashboard exposes cluster state without authentication. A Cloudflare Access
 policy can protect the public hostname, but direct access to the published
 Traefik port bypasses it. Restrict network access to that port separately.
 
+## Jenkins
+
+The root Argo CD Application deploys the official Jenkins Helm chart to the
+`jenkins` namespace. Before syncing it on an existing cluster, run
+`bash ./argocd.sh jenkins` to create the namespace and an admin Secret if
+missing. Fresh installs do this in `bash ./argocd.sh install`. Commit and push
+the GitOps changes to `main` for Argo CD to pick them up.
+
+Configure the remotely managed Cloudflare Tunnel and DNS for
+`jenkins.pukarsubedi.com`, pointing the tunnel hostname to
+`http://traefik.traefik.svc.cluster.local:80` and preserving the Host header.
+Cloudflare terminates HTTPS; restrict direct access to the plain HTTP Traefik
+port. Jenkins requires login, but all logged-in users have administrator
+permissions; do not enable public signup or add untrusted users.
+
+Log in as `admin` with the password stored outside Git:
+
+```sh
+kubectl --context k3d-homelab -n jenkins get secret jenkins-admin \
+  -o jsonpath='{.data.jenkins-admin-password}' | base64 -d
+echo
+```
+
+Jenkins Configuration as Code uses this Secret to configure the admin account.
+Keep the Secret and Jenkins home backed up securely; changing the password in
+the UI alone may be overwritten by configuration reloads or restarts.
+
+Builds run on ephemeral Kubernetes agent pods, not on the controller. The
+default agent has no Kubernetes API token, but trusted pipeline authors can
+define pod templates and execute code with the controller's pod-creation
+privileges in the Jenkins namespace. Do not run untrusted pipelines or store
+unrelated Secrets there. Add build tools via appropriate agent images or pod
+templates; the default agent is not a Docker build environment.
+
+Jenkins home uses a 10 GiB `local-path` PVC, retained when the Application is
+pruned or deleted. This is not a backup: node loss or deleting the k3d cluster
+can destroy its data.
+
 ## Homelab Observability
 
 The root Argo CD Application manages Grafana, Prometheus, Loki, and the
